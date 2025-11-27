@@ -1,0 +1,332 @@
+{# base.html - shared layout with sidebar, navbar, dark mode toggle #}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{% block title %}EEG Emotion Dashboard{% endblock %}</title>
+
+    <style>
+        :root {
+            --bg: #0f1724;
+            --panel: #0b1220;
+            --muted: #94a3b8;
+            --accent: #4f46e5;
+            --accent-2: #06b6d4;
+            --card: #0b1220;
+            --text: #e6eef8;
+            --glass: rgba(255, 255, 255, 0.03);
+        }
+
+        :root.light {
+            --bg: #f6f8fb;
+            --panel: #ffffff;
+            --muted: #64748b;
+            --accent: #2563eb;
+            --accent-2: #0891b2;
+            --card: #ffffff;
+            --text: #0b1220;
+            --glass: rgba(15, 23, 42, 0.03);
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent);
+            border-right: 1px solid rgba(255, 255, 255, 0.03);
+            padding: 22px;
+            box-sizing: border-box;
+            transition: width .25s;
+        }
+
+        .sidebar.collapsed {
+            width: 72px;
+        }
+
+        .brand {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            box-shadow: 0 6px 20px rgba(2, 6, 23, 0.45);
+        }
+
+        .brand h1 {
+            font-size: 16px;
+            margin: 0;
+            letter-spacing: 0.2px;
+            font-weight: 700;
+        }
+
+        nav.side-nav {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        nav.side-nav a {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            color: var(--muted);
+            text-decoration: none;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        nav.side-nav a:hover {
+            background: var(--glass);
+            color: var(--text);
+        }
+
+        .side-footer {
+            margin-top: auto;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        /* --- Main area --- */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            gap: 18px;
+            box-sizing: border-box;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .ctas {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 6px 18px rgba(2, 6, 23, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .hero {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            justify-content: space-between;
+            padding: 28px;
+        }
+
+        .hero h2 {
+            margin: 0;
+            font-size: 26px;
+        }
+
+        .hero p {
+            margin: 8px 0 0;
+            color: var(--muted);
+        }
+
+        button.btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button.ghost {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        /* upload center */
+        .center-panel {
+            max-width: 860px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        /* responsive */
+        @media (max-width:900px) {
+            .sidebar {
+                display: none;
+            }
+
+            .app {
+                flex-direction: column;
+            }
+
+            .main {
+                padding: 16px;
+            }
+
+            .center-panel {
+                width: 100%;
+                padding: 6px;
+            }
+        }
+
+        /* little helpers */
+        .muted {
+            color: var(--muted);
+        }
+
+        .small {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .flex {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 999px;
+            background: var(--glass);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+
+    {% block head_extra %}{% endblock %}
+</head>
+
+<body>
+    <div class="app" id="appRoot">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                <div class="logo">EEG</div>
+                <div>
+                    <h1>EEG Lab</h1>
+                    <div class="small">Emotion Dashboard</div>
+                </div>
+            </div>
+
+            <nav class="side-nav">
+                <a href="{% url 'landing' %}" style="color:#4da3ff;">🏠 Home</a>
+                <a href="{% url 'emotion_predict' %}"><span>🧠</span> <span class="link-text">Emotion
+                        Prediction</span></a>
+                <a href="{% url 'chatbot' %}"><span>💬</span> <span class="link-text">Knowledge Chatbot</span></a>
+                <a href="#" id="toggleSidebar"><span>🔁</span> <span class="link-text">Collapse</span></a>
+                <a href="#" onclick="location.reload();"><span>🔄</span> <span class="link-text">Reload</span></a>
+            </nav>
+
+
+            <div class="side-footer small" style="margin-top:18px;">
+                <div>Theme</div>
+                <div style="margin-top:8px;">
+                    <label style="display:flex; gap:8px; align-items:center;">
+                        <input type="checkbox" id="themeToggle"> Dark
+                    </label>
+                </div>
+                <div style="margin-top:12px;">v1.0 • Local</div>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <div class="main">
+            <div class="topbar">
+                <div class="flex">
+                    <button class="ghost" id="openSidebar" style="display:none">☰</button>
+                    <div class="small muted">Welcome to EEG Lab</div>
+                </div>
+
+                <div class="ctas">
+                    <div class="small muted" id="clock"></div>
+                    <div class="flex" style="align-items:center;">
+                        <div class="avatar">V</div>
+                        <div class="small">You</div>
+                    </div>
+                </div>
+            </div>
+
+            {% block content %}{% endblock %}
+
+            <footer style="text-align:center; margin-top:18px; color:var(--muted);">
+                © {{ now|date:"Y" }} EEG Lab • Built for research
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        /* theme */
+        (function () {
+            const root = document.documentElement;
+            const saved = localStorage.getItem("theme");
+            if (saved === "light") { root.classList.add("light"); document.getElementById("themeToggle").checked = true; }
+            document.getElementById("themeToggle").addEventListener("change", e => {
+                if (e.target.checked) { root.classList.add("light"); localStorage.setItem("theme", "light"); }
+                else { root.classList.remove("light"); localStorage.removeItem("theme"); }
+            });
+        })();
+
+        /* sidebar collapse */
+        (function () {
+            const sidebar = document.getElementById("sidebar");
+            const toggle = document.getElementById("toggleSidebar");
+            toggle.addEventListener("click", (ev) => {
+                ev.preventDefault();
+                sidebar.classList.toggle("collapsed");
+            });
+        })();
+
+        /* small clock */
+        (function () {
+            const c = document.getElementById("clock");
+            function tick() { const d = new Date(); c.textContent = d.toLocaleString(); }
+            tick(); setInterval(tick, 60000);
+        })();
+    </script>
+
+    {% block body_extra %}{% endblock %}
+</body>
+
+</html>

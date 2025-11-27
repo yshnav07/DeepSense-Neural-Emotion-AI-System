@@ -1,0 +1,92 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>EEG Intelligence Platform</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f0f0f, #1a1a1a);
+            color: #fff;
+            text-align: center;
+        }
+
+        .hero {
+            padding: 120px 20px;
+        }
+
+        h1 {
+            font-size: 48px;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #4da3ff, #9b6dff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.description {
+            font-size: 20px;
+            max-width: 700px;
+            margin: 20px auto;
+            opacity: 0.85;
+        }
+
+        .btn-container {
+            margin-top: 40px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            background: #4da3ff;
+            color: #111;
+            border: none;
+            margin: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: bold;
+            transition: 0.2s ease-in-out;
+        }
+
+        .btn:hover {
+            background: #72b8ff;
+            transform: scale(1.05);
+        }
+
+        footer {
+            margin-top: 90px;
+            padding: 20px;
+            color: #999;
+            font-size: 14px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="hero">
+    <h1>EEG Intelligence Dashboard</h1>
+
+    <p class="description">
+        A powerful AI-assisted platform for analyzing brainwave activity using EEG data.
+        Our model identifies emotional states (Happy, Calm, Angry, Sad) and provides
+        neuroscience-backed insights.
+    </p>
+
+    <div class="btn-container">
+        <a class="btn" href="/predict/">🎧 Emotion Prediction</a>
+        <a class="btn" href="/chatbot/">💬 Knowledge Chatbot</a>
+    </div>
+</div>
+
+<footer>
+    © {{ now.year }} EEG Emotion Intelligence — Powered by AI & Neuroscience
+</footer>
+
+</body>
+</html>
