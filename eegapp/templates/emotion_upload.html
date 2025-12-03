@@ -2,6 +2,97 @@
 {% block title %}Upload EEG — EEG Lab{% endblock %}
 
 {% block content %}
+
+<style>
+/* ---- Modern DeepSense UI Enhancements (Design Only) ---- */
+
+.center-panel {
+    max-width: 650px;
+    margin: 35px auto;
+    padding: 28px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.10);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 0 25px rgba(77,160,255,0.18);
+    text-align: center;
+}
+
+.center-panel h2 {
+    font-size: 30px;
+    background: linear-gradient(90deg, #4da3ff, #9a57ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+}
+
+.muted {
+    opacity: 0.75;
+    font-size: 15px;
+}
+
+input[type="file"] {
+    padding: 11px 14px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    color: #e9eef6;
+    cursor: pointer;
+}
+
+input[type="file"]::-webkit-file-upload-button {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: none;
+    background: #4da3ff;
+    color: white;
+    cursor: pointer;
+}
+
+.btn {
+    padding: 12px 22px;
+    margin-left: 8px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #4da3ff, #8d54ff);
+    color: white;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: 0.25s;
+    box-shadow: 0 0 18px rgba(77,160,255,0.25);
+}
+
+.btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 28px rgba(77,160,255,0.45);
+}
+
+/* Cards for results */
+.card {
+    padding: 26px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 0 20px rgba(90,150,255,0.15);
+}
+
+.card h3 {
+    font-size: 26px;
+    margin-bottom: 12px;
+    background: linear-gradient(90deg, #5fb4ff, #b770ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-align: center;
+}
+
+.chart-img {
+    width: 320px; 
+    border-radius: 10px; 
+    box-shadow: 0 0 20px rgba(77,160,255,0.25);
+}
+</style>
+
 <div class="card center-panel">
   <h2>Upload EEG CSV</h2>
   <p class="muted">File should contain rows of EEG features (f0..f41). Participant columns optional.</p>
@@ -9,7 +100,7 @@
   <form method="POST" enctype="multipart/form-data" id="uploadForm">
     {% csrf_token %}
     <div style="margin-top:14px;">
-      <input type="file" name="file" accept=".csv" required style="padding:10px; border-radius:8px;">
+      <input type="file" name="file" accept=".csv" required>
       <button class="btn" type="submit">Upload & Predict</button>
     </div>
   </form>
@@ -20,6 +111,7 @@
 {% if result_table %}
   <div class="card" style="max-width:1100px; margin:18px auto;">
     <h3>Participant Emotion Summary</h3>
+
     <div style="overflow:auto">
       {{ result_table|safe }}
     </div>
@@ -29,7 +121,7 @@
       <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
         {% load static %}
         {% for path in chart_paths %}
-          <img src="{% static path %}" alt="chart" style="width:320px; border-radius:8px;">
+          <img src="{% static path %}" alt="chart" class="chart-img">
         {% endfor %}
       </div>
     {% endif %}
@@ -39,7 +131,18 @@
 <script>
 document.getElementById("uploadForm").addEventListener("submit", function(){
   const s = document.getElementById("status");
-  s.innerHTML = '<div style="padding:10px; border-radius:8px; background:rgba(255,255,255,0.03)">Processing — this may take a few seconds...</div>';
+  s.innerHTML = `
+    <div style="
+      padding:10px; 
+      border-radius:10px; 
+      background:rgba(255,255,255,0.06);
+      border:1px solid rgba(255,255,255,0.12);
+      color:#8cc6ff;
+      font-size:15px;
+      text-align:center;">
+      Processing — this may take a few seconds...
+    </div>`;
 });
 </script>
+
 {% endblock %}

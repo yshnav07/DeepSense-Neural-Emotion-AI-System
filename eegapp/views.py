@@ -1,4 +1,3 @@
-# eegapp/views.py
 import os
 import torch
 import joblib
@@ -15,17 +14,14 @@ from django.views.decorators.cache import never_cache
 
 from .eeg_model import EEGCNNLSTM
 
-# RAG imports
 from langchain_community.embeddings import SentenceTransformerEmbeddings
 from langchain_chroma import Chroma
 from langchain_text_splitters import CharacterTextSplitter
 from langchain_community.document_loaders import PyPDFLoader, TextLoader
 
-# -------------------- CONFIG --------------------
 OLLAMA_URL = "http://localhost:11434/api/generate"
 LLM_MODEL = "llama3.2:1b"
 
-# ensure these reflect your real layout
 MODEL_PATH = os.path.join(settings.BASE_DIR, "eegproj", "models", "eeg_cnn_lstm.pth")
 SCALER_PATH = os.path.join(settings.BASE_DIR, "eegproj", "models", "scaler.pkl")
 
@@ -35,9 +31,7 @@ os.makedirs(CHART_DIR, exist_ok=True)
 KNOWLEDGE_PATH = os.path.join(settings.BASE_DIR, "data", "knowledge")
 
 
-# ---------------------------------------------------------------
-# CHROMA DB — Persistent Vector Database for RAG
-# ---------------------------------------------------------------
+
 
 import chromadb
 from chromadb.utils import embedding_functions
@@ -46,7 +40,6 @@ CHROMA_DIR = os.path.join(settings.BASE_DIR, "chroma_db")
 os.makedirs(CHROMA_DIR, exist_ok=True)
 
 
-# -------------------- BUILD VECTOR DB ONCE --------------------
 def build_vector_db():
     """Loads documents and builds a persistent Chroma vector DB; returns retriever."""
 
@@ -58,13 +51,11 @@ def build_vector_db():
         elif file.endswith(".txt"):
             docs.extend(TextLoader(path).load())
 
-    # Chunk documents
     splitter = CharacterTextSplitter(chunk_size=800, chunk_overlap=100)
     chunks = splitter.split_documents(docs)
 
     embeddings = SentenceTransformerEmbeddings(model_name="all-MiniLM-L6-v2")
 
-    # Persistent Chroma DB
     vectordb = Chroma(
         collection_name="eeg_knowledge",
         persist_directory=CHROMA_DIR,
@@ -84,7 +75,6 @@ except Exception as e:
     print("⚠ Failed to build ChromaDB:", e)
 
 
-# Helper: set strict no-cache headers on a response
 def set_no_cache_headers(response):
     response["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0, private"
     response["Pragma"] = "no-cache"
@@ -92,72 +82,112 @@ def set_no_cache_headers(response):
     return response
 
 
-# -------------------- EMOTION PREDICTION --------------------
+@never_cache
 @never_cache
 def emotion_predict(request):
     summary_html = None
     chart_paths = []
+    error_msg = None   
 
     if request.method == "POST" and request.FILES.get("file"):
-        df = pd.read_csv(request.FILES["file"])
+        try:
+            df = pd.read_csv(request.FILES["file"])
+        except Exception as e:
+            error_msg = "Could not read the file. Please upload a valid CSV file."
+        else:
+            # ---- 1) Check required EEG columns ----
+            expected_features = [f"f{i}" for i in range(42)]  # f0..f41
+            missing = [c for c in expected_features if c not in df.columns]
 
-        scaler = joblib.load(SCALER_PATH)
-        model = EEGCNNLSTM()
-        model.load_state_dict(torch.load(MODEL_PATH, map_location="cpu"))
-        model.eval()
+            if missing:
+                # Do NOT run model, just show a friendly message
+                error_msg = (
+                    "Invalid EEG dataset format. "
+                    "Please upload a CSV that contains EEG feature columns "
+                    "f0, f1, ..., f41 (one row per sample). "
+                    "Optional columns: participant, trial, valence, arousal, dominance."
+                )
+            else:
+                # ---- 2) Normal pipeline (unchanged) ----
+                scaler = joblib.load(SCALER_PATH)
+                model = EEGCNNLSTM()
+                model.load_state_dict(torch.load(MODEL_PATH, map_location="cpu"))
+                model.eval()
 
-        X = df.drop(columns=['participant', 'trial', 'valence', 'arousal', 'dominance'],
-                    errors='ignore').values
+                # Drop only non-feature columns; keep all f0..f41
+                X = df.drop(
+                    columns=['participant', 'trial', 'valence', 'arousal', 'dominance'],
+                    errors='ignore'
+                ).values
 
-        X_scaled = scaler.transform(X)
-        X_tensor = torch.tensor(X_scaled, dtype=torch.float32).unsqueeze(1)
+                # Extra safety: features count must match scaler/model
+                try:
+                    X_scaled = scaler.transform(X)
+                except Exception:
+                    error_msg = (
+                        "The uploaded CSV has a different number of feature columns "
+                        "than expected by the model. "
+                        "Ensure it contains exactly the EEG feature set used during training "
+                        "(f0..f41 after preprocessing)."
+                    )
+                else:
+                    X_tensor = torch.tensor(X_scaled, dtype=torch.float32).unsqueeze(1)
 
-        with torch.no_grad():
-            outputs = model(X_tensor)
-            preds = torch.argmax(outputs, dim=1).numpy()
+                    with torch.no_grad():
+                        outputs = model(X_tensor)
+                        preds = torch.argmax(outputs, dim=1).numpy()
 
-        emotion_map = {0: "Happy", 1: "Calm", 2: "Angry", 3: "Sad"}
-        df["Predicted Emotion"] = [emotion_map[p] for p in preds]
+                    emotion_map = {0: "Happy", 1: "Calm", 2: "Angry", 3: "Sad"}
+                    df["Predicted Emotion"] = [emotion_map[p] for p in preds]
 
-        request.session["last_emotion"] = df["Predicted Emotion"].iloc[0]
+                    # cache first emotion for chatbot if needed
+                    request.session["last_emotion"] = df["Predicted Emotion"].iloc[0]
 
-        if "participant" not in df.columns:
-            df["participant"] = 1
+                    if "participant" not in df.columns:
+                        df["participant"] = 1
 
-        # participant-wise summary
-        summary_list = []
-        for pid, group in df.groupby("participant"):
-            total = len(group)
-            counts = group["Predicted Emotion"].value_counts()
-            summary_list.append({
-                "participant": pid,
-                "Happy": round((counts.get("Happy", 0) / total) * 100, 2),
-                "Calm": round((counts.get("Calm", 0) / total) * 100, 2),
-                "Angry": round((counts.get("Angry", 0) / total) * 100, 2),
-                "Sad": round((counts.get("Sad", 0) / total) * 100, 2),
-            })
+                    # participant-wise summary
+                    summary_list = []
+                    for pid, group in df.groupby("participant"):
+                        total = len(group)
+                        counts = group["Predicted Emotion"].value_counts()
+                        summary_list.append({
+                            "participant": pid,
+                            "Happy": round((counts.get("Happy", 0) / total) * 100, 2),
+                            "Calm": round((counts.get("Calm", 0) / total) * 100, 2),
+                            "Angry": round((counts.get("Angry", 0) / total) * 100, 2),
+                            "Sad": round((counts.get("Sad", 0) / total) * 100, 2),
+                        })
 
-        summary_df = pd.DataFrame(summary_list)
-        summary_html = summary_df.to_html(index=False, classes="table table-bordered")
+                    summary_df = pd.DataFrame(summary_list)
+                    summary_html = summary_df.to_html(index=False, classes="table table-bordered")
 
-        # create/save charts (static)
-        for row in summary_list:
-            pid = row["participant"]
-            emotions = ["Happy", "Calm", "Angry", "Sad"]
-            values = [row[e] for e in emotions]
+                    # create/save charts (static)
+                    for row in summary_list:
+                        pid = row["participant"]
+                        emotions = ["Happy", "Calm", "Angry", "Sad"]
+                        values = [row[e] for e in emotions]
 
-            plt.figure(figsize=(5, 4))
-            plt.bar(emotions, values)
-            plt.title(f"Emotion Distribution - Participant {pid}")
-            plt.ylabel("Percentage (%)")
+                        plt.figure(figsize=(5, 4))
+                        plt.bar(emotions, values)
+                        plt.title(f"Emotion Distribution - Participant {pid}")
+                        plt.ylabel("Percentage (%)")
 
-            chart_path = os.path.join(CHART_DIR, f"participant_{pid}.png")
-            plt.savefig(chart_path, bbox_inches="tight")
-            plt.close()
+                        chart_path = os.path.join(CHART_DIR, f"participant_{pid}.png")
+                        plt.savefig(chart_path, bbox_inches="tight")
+                        plt.close()
 
-            chart_paths.append(f"charts/participant_{pid}.png")
+                        chart_paths.append(f"charts/participant_{pid}.png")
 
-    resp = render(request, "emotion_upload.html", {"result_table": summary_html, "chart_paths": chart_paths})
+    resp = render(
+        request,
+        "emotion_upload.html",
+        {
+            "result_table": summary_html,
+            "chart_paths": chart_paths,
+            "error_msg": error_msg,   # <--- pass message to template
+        },
+    )
     return set_no_cache_headers(resp)
 
 

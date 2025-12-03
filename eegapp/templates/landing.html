@@ -1,92 +1,468 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <title>EEG Intelligence Platform</title>
+    <title>DeepSense Neural Emotion AI</title>
+
+    <!-- Main Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <!-- Boot Screen Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&display=swap" rel="stylesheet">
 
     <style>
         body {
             margin: 0;
-            font-family: 'Segoe UI', sans-serif;
-            background: linear-gradient(135deg, #0f0f0f, #1a1a1a);
-            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at center, #0d0f17 0%, #05060a 100%);
+            color: #e9eef6;
+            overflow-x: hidden;
+        }
+
+        /* -------------------------------------------------------------
+           1) AI BOOT SCREEN (FONT UPDATED)
+        ------------------------------------------------------------- */
+        #bootScreen {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            color: #4da3ff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            z-index: 9999;
+            font-family: 'Orbitron', sans-serif !important;
+            letter-spacing: 1.5px;
             text-align: center;
+            animation: fadeBoot 3.3s forwards ease-in-out;
         }
 
-        .hero {
-            padding: 120px 20px;
+        @keyframes fadeBoot {
+            0% {
+                opacity: 1;
+            }
+
+            85% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+                visibility: hidden;
+            }
         }
 
-        h1 {
-            font-size: 48px;
-            margin-bottom: 15px;
-            background: linear-gradient(90deg, #4da3ff, #9b6dff);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        /* -------------------------------------------------------------
+           2) AI CYBER GRID BACKGROUND
+        ------------------------------------------------------------- */
+        .cyber-grid {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 0;
+            opacity: 0.05;
+            pointer-events: none;
         }
 
-        p.description {
-            font-size: 20px;
-            max-width: 700px;
-            margin: 20px auto;
-            opacity: 0.85;
+        /* -------------------------------------------------------------
+           3) Vertical hologram lines
+        ------------------------------------------------------------- */
+        .ai-lines {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
         }
 
-        .btn-container {
-            margin-top: 40px;
+        .ai-lines span {
+            position: absolute;
+            width: 2px;
+            height: 100vh;
+            background: linear-gradient(180deg, transparent, rgba(90, 150, 255, 0.7), transparent);
+            animation: moveLines 5s linear infinite;
+            opacity: 0.4;
         }
 
-        .btn {
-            padding: 15px 30px;
-            background: #4da3ff;
-            color: #111;
-            border: none;
-            margin: 10px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 18px;
-            text-decoration: none;
-            display: inline-block;
+        @keyframes moveLines {
+            0% {
+                transform: translateY(-100vh);
+            }
+
+            100% {
+                transform: translateY(100vh);
+            }
+        }
+
+        /* -------------------------------------------------------------
+           4) Matrix Floating Symbols
+        ------------------------------------------------------------- */
+        #matrixSymbols {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .matrix-particle {
+            position: absolute;
+            color: rgba(0, 255, 180, 0.7);
             font-weight: bold;
-            transition: 0.2s ease-in-out;
-        }
-
-        .btn:hover {
-            background: #72b8ff;
-            transform: scale(1.05);
-        }
-
-        footer {
-            margin-top: 90px;
-            padding: 20px;
-            color: #999;
+            animation: floatMatrix linear infinite;
             font-size: 14px;
         }
 
+        @keyframes floatMatrix {
+            from {
+                transform: translateY(0);
+                opacity: 1;
+            }
+
+            to {
+                transform: translateY(-120vh);
+                opacity: 0;
+            }
+        }
+
+        /* NAVIGATION */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 18px 0;
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            backdrop-filter: blur(14px);
+            background: rgba(0, 0, 0, 0.35);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 1000;
+        }
+
+        nav a {
+            color: #bcd7ff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 17px;
+            transition: 0.3s;
+            letter-spacing: .3px;
+        }
+
+        nav a:hover {
+            color: #4dabff;
+        }
+
+        /* -------------------------------------------------------------
+           HERO SECTION
+        ------------------------------------------------------------- */
+        .hero {
+            padding-top: 140px; /* leaves space for navbar + some breathing room */
+            text-align: center;
+            padding-bottom: 150px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .robot-logo {
+            margin-bottom: 12px;
+        }
+
+        .robot-img {
+            width: 220px;  /* nicely sized mascot */
+            height: auto;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
+            filter: drop-shadow(0 0 20px #4da3ff);
+            animation: floatRobot 3.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatRobot {
+            from {
+                transform: translateY(0);
+            }
+
+            to {
+                transform: translateY(-10px);
+            }
+        }
+
+        .brain {
+            width: 220px;
+            height: 220px;
+            margin: 10px auto 28px; /* small gap between robot and title */
+            background: url("https://i.imgur.com/1v70zlG.png") center/contain no-repeat;
+            animation: brainFloat 4s ease-in-out infinite alternate;
+            filter: drop-shadow(0 0 22px #6b43ff);
+        }
+
+        @keyframes brainFloat {
+            from {
+                transform: translateY(0) rotate(-3deg);
+            }
+
+            to {
+                transform: translateY(-12px) rotate(3deg);
+            }
+        }
+
+        h1 {
+            font-size: 56px;
+            background: linear-gradient(90deg, #4da3ff, #8e5cff, #ff87eb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: titleGlow 3s infinite alternate;
+            margin-top: 0;
+            margin-bottom: 12px;
+        }
+
+        @keyframes titleGlow {
+            from {
+                filter: drop-shadow(0 0 8px #4da3ff);
+            }
+
+            to {
+                filter: drop-shadow(0 0 20px #b56bff);
+            }
+        }
+
+        .description {
+            max-width: 780px;
+            margin: 0 auto 35px;
+            font-size: 20px;
+            opacity: 0.88;
+            line-height: 1.6;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 16px 38px;
+            border-radius: 14px;
+            text-decoration: none;
+            font-size: 19px;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            color: #fff;
+            margin: 10px;
+            transition: 0.25s;
+        }
+
+        .btn:hover {
+            background: rgba(77, 160, 255, 0.3);
+            transform: translateY(-4px);
+            box-shadow: 0 0 25px rgba(72, 138, 255, 0.5);
+        }
+
+        /* SECTIONS */
+        .section {
+            padding: 120px 40px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section h2 {
+            font-size: 42px;
+            color: #82b6ff;
+            margin-bottom: 10px;
+        }
+
+        .section p {
+            max-width: 850px;
+            margin: auto;
+            font-size: 18px;
+            opacity: 0.80;
+        }
+
+        /* GRID */
+        .features-grid {
+            margin-top: 45px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 28px;
+            max-width: 1000px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            padding: 24px;
+            border-radius: 16px;
+            transition: 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+            border-color: #4da3ff;
+            box-shadow: 0 0 18px #4da3ff40;
+        }
+
+        .feature-card h3 {
+            margin-bottom: 8px;
+            color: #4da3ff;
+        }
+
+        footer {
+            padding: 45px;
+            text-align: center;
+            color: #7f8ca7;
+            margin-top: 100px;
+            z-index: 3;
+            position: relative;
+        }
     </style>
 </head>
 
 <body>
 
-<div class="hero">
-    <h1>EEG Intelligence Dashboard</h1>
-
-    <p class="description">
-        A powerful AI-assisted platform for analyzing brainwave activity using EEG data.
-        Our model identifies emotional states (Happy, Calm, Angry, Sad) and provides
-        neuroscience-backed insights.
-    </p>
-
-    <div class="btn-container">
-        <a class="btn" href="/predict/">🎧 Emotion Prediction</a>
-        <a class="btn" href="/chatbot/">💬 Knowledge Chatbot</a>
+    <!-- Boot Screen -->
+    <div id="bootScreen">
+        Initializing Neural Systems…<br><br>
+        Loading EEG Intelligence Engine…<br><br>
+        Activating DeepSense Emotion Model…<br><br>
+        <strong>Ready.</strong>
     </div>
-</div>
 
-<footer>
-    © {{ now.year }} EEG Emotion Intelligence — Powered by AI & Neuroscience
-</footer>
+    <!-- Background Layers -->
+    <div class="cyber-grid"></div>
+
+    <div class="ai-lines">
+        <span style="left:10%; animation-duration:4s;"></span>
+        <span style="left:30%; animation-duration:6s;"></span>
+        <span style="left:50%; animation-duration:5s;"></span>
+        <span style="left:70%; animation-duration:7s;"></span>
+        <span style="left:90%; animation-duration:4.5s;"></span>
+    </div>
+
+    <div id="matrixSymbols"></div>
+
+    <!-- NAVBAR -->
+    <nav>
+        <a href="#">DeepSense AI</a>
+        <a href="/predict/">Emotion Prediction</a>
+        <a href="/chatbot/">Chatbot</a>
+    </nav>
+
+    <!-- HERO -->
+    <div class="hero">
+
+        <!-- ROBOT IMAGE -->
+        <div class="robot-logo">
+            <img src="{% static 'robot-assistant-waving-friendly-robot-with-modern-design-dUPS325d (1).png' %}"
+                 alt="AI Robot" class="robot-img">
+        </div>
+
+        <!-- BRAIN HOLOGRAM -->
+        <div class="brain"></div>
+
+        <h1>DeepSense Neural Emotion AI</h1>
+
+        <p class="description">
+            A next-generation AI system that decodes emotional states from EEG signals
+            using <strong>Hybrid CNN–LSTM Deep Learning</strong>, powered by a fully private
+            <strong>Llama3 + ChromaDB RAG Engine</strong> for neuroscience-aware explanations.
+        </p>
+
+        <a class="btn" href="/predict/">🎧 Emotion Prediction</a>
+        <a class="btn" href="/chatbot/">💬 AI Knowledge Chatbot</a>
+    </div>
+
+
+    <!-- ABOUT -->
+    <div class="section">
+        <h2>What is DeepSense?</h2>
+        <p>
+            DeepSense transforms raw EEG signals into meaningful emotional intelligence
+            using a hybrid deep learning pipeline. Built with privacy-first local inference,
+            it classifies emotions and explains the science behind them using your own knowledge base.
+        </p>
+    </div>
+
+    <!-- FEATURES -->
+    <div class="section">
+        <h2>Core Capabilities</h2>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <h3>🧠 CNN–LSTM Hybrid Model</h3>
+                <p>Captures both spatial (CNN) and temporal (LSTM) EEG patterns for high-accuracy emotion
+                    classification.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>📊 Emotion Visualizations</h3>
+                <p>Auto-generated charts showing emotional trends for each participant.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>🤖 RAG Chatbot</h3>
+                <p>Uses semantic search with ChromaDB to answer neuroscience questions using your PDFs.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>🔐 100% Local AI</h3>
+                <p>No internet. No API cost. Fully private Llama3 inference through Ollama.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- TECHNOLOGY -->
+    <div class="section">
+        <h2>Technology Stack</h2>
+        <p>
+            DeepSense integrates deep learning, EEG signal processing, and retrieval-augmented generation for real-time
+            emotional intelligence.
+        </p>
+
+        <div class="features-grid" style="margin-top:50px;">
+            <div class="feature-card">
+                <h3>📡 EEG Signal Processing</h3>
+                <p>Extracts meaningful frequency-domain patterns from DEAP-like datasets.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>⏳ LSTM for Time Series</h3>
+                <p>Captures emotional transitions across time windows.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>📚 ChromaDB RAG Engine</h3>
+                <p>Semantic search for neuroscience literature with vector embeddings.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        © {{ now.year }} DeepSense Neural Emotion AI • Powered by AI & Neuroscience
+    </footer>
+
+    <script>
+        /* MATRIX PARTICLES */
+        const matrixChars = "01 AI EEG ML DL NN ";
+        const container = document.getElementById("matrixSymbols");
+
+        for (let i = 0; i < 45; i++) {
+            let s = document.createElement("span");
+            s.classList.add("matrix-particle");
+            s.innerText = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+            s.style.left = Math.random() * 100 + "vw";
+            s.style.top = (Math.random() * 100 + 100) + "vh";
+            s.style.animationDuration = (4 + Math.random() * 4) + "s";
+            container.appendChild(s);
+        }
+    </script>
 
 </body>
+
 </html>
